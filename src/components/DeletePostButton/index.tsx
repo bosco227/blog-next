@@ -1,10 +1,10 @@
 "use client";
 
+import { deletePostAction } from "@/actions/post/delete-post-action";
+import { Dialog } from "@/components/Dialog";
 import clsx from "clsx";
 import { Trash2Icon } from "lucide-react";
-import { deletePostAction } from "@/actions/post/delete-post-action";
 import { useState, useTransition } from "react";
-import { Dialog } from "../Dialog";
 
 type DeletePostButtonProps = {
   id: string;
@@ -15,13 +15,19 @@ export function DeletePostButton({ id, title }: DeletePostButtonProps) {
   const [isPending, startTransition] = useTransition();
   const [showDialog, setShowDialog] = useState(false);
 
-  async function handleClick() {
+  function handleClick() {
     setShowDialog(true);
   }
+
   function handleConfirm() {
     startTransition(async () => {
       const result = await deletePostAction(id);
-      alert(`O result é ${result}`);
+
+      setShowDialog(false);
+
+      if (result.error) {
+        alert(`Erro: ${result.error}`);
+      }
     });
   }
 
@@ -39,12 +45,13 @@ export function DeletePostButton({ id, title }: DeletePostButtonProps) {
         onClick={handleClick}
         disabled={isPending}
       >
-        <Trash2Icon size={18} />
+        <Trash2Icon />
       </button>
+
       {showDialog && (
         <Dialog
           isVisible={showDialog}
-          title="Apagor post?"
+          title="Apagar post?"
           content={`Tem certeza que deseja apagar o post: ${title}`}
           onCancel={() => setShowDialog(false)}
           onConfirm={handleConfirm}
