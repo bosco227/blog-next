@@ -1,26 +1,23 @@
 import { JsonPostRepository } from "@/repositories/post/json-post-repository";
-import { drizzleDb } from "@/db/drizzle";
+import { drizzleDb } from ".";
 import { postsTable } from "./schemas";
 
 (async () => {
-  console.log("🔥 SEED INICIADO");
-
   const jsonPostRepository = new JsonPostRepository();
   const posts = await jsonPostRepository.findAll();
 
-  const normalizedPosts = posts.map((post) => ({
-    ...post,
-    published: true, // 🔥 garante que vai aparecer
-    createdAt: post.createdAt || new Date().toISOString(),
-    updatedAt: post.updatedAt || new Date().toISOString(),
-  }));
-
   try {
-    await drizzleDb.delete(postsTable);
-    await drizzleDb.insert(postsTable).values(normalizedPosts);
+    await drizzleDb.delete(postsTable); // ISSO LIMPA A BASE DE DADOS
+    await drizzleDb.insert(postsTable).values(posts);
 
-    console.log(`✅ ${normalizedPosts.length} posts inseridos`);
+    console.log();
+    console.log(`${posts.length} posts foram salvos na base de dados.`);
+    console.log();
   } catch (e) {
-    console.error("❌ ERRO NO SEED:", e);
+    console.log();
+    console.log("Ocorreu um erro...");
+    console.log();
+    console.log(e);
+    console.log();
   }
 })();
