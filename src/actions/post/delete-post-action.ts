@@ -1,44 +1,43 @@
-"use server";
+'use server';
 
-import { drizzleDb } from "@/db/drizzle";
-import { postsTable } from "@/db/drizzle/schemas";
-import { postRepository } from "@/repositories/post";
-import { asyncDelay } from "@/utils/async-delay";
-import { logColor } from "@/utils/log-color";
-import { eq } from "drizzle-orm";
-import { revalidateTag as importedRevalidateTag } from "next/cache";
-
-const revalidateTag = importedRevalidateTag as unknown as (tag: string) => void;
+import { verifyLoginSession } from '@/lib/login/manage-login';
+import { postRepository } from '@/repositories/post';
+import { revalidateTag } from 'next/cache';
 
 export async function deletePostAction(id: string) {
-  // TODO: checar login do usuário
+  const isAuthenticated = await verifyLoginSession();
 
-  // TODO: remover linhas abaixo
-  await asyncDelay(2000);
-  logColor("" + id);
-
-  if (!id || typeof id !== "string") {
+  if (!isAuthenticated) {
     return {
-      error: "Dados inválidos",
+      error: 'Faça login novamente em outra aba',
     };
   }
 
-  const post = await postRepository.findById(id).catch(() => undefined);
-
-  if (!post) {
+  if (!id || typeof id !== 'string') {
     return {
-      error: "Post não existe",
+      error: 'Dados inválidos',
     };
   }
 
-  // TODO: mover este método para o repositório
-  await drizzleDb.delete(postsTable).where(eq(postsTable.id, id));
+  let post;
+  try {
+    post = await postRepository.delete(id);
+  } catch (e: unknown) {
+    if (e instanceof Error) {
+      return {
+        error: e.message,
+      };
+    }
 
-  // TODO: revalidateTag ou revalidatePath
-  revalidateTag("posts");
+    return {
+      error: 'Erro desconhecido',
+    };
+  }
+
+  revalidateTag('posts');
   revalidateTag(`post-${post.slug}`);
 
   return {
-    error: "",
+    error: '',
   };
 }

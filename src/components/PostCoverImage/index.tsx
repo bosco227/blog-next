@@ -1,6 +1,6 @@
-import Link from "next/link";
-import Image from "next/image";
-import clsx from "clsx";
+import clsx from 'clsx';
+import Image from 'next/image';
+import Link from 'next/link';
 
 type PostCoverImageProps = {
   imageProps: React.ComponentProps<typeof Image>;
@@ -9,10 +9,27 @@ type PostCoverImageProps = {
 
 export function PostCoverImage({ imageProps, linkProps }: PostCoverImageProps) {
   return (
-    <Link className={clsx("w-full h-full overflow-hidden rounded-xl",linkProps.className)} href="#">
+    <Link
+      {...linkProps}
+      className={clsx(
+        'w-full',
+        'h-full',
+        'overflow-hidden',
+        'rounded-xl',
+        linkProps.className,
+      )}
+    >
       <Image
         {...imageProps}
-        className="w-full h-full object-cover object-center group-hover:scale-105 transition"
+        className={clsx(
+          'w-full',
+          'h-full',
+          'object-cover',
+          'object-center',
+          'group-hover:scale-105',
+          'transition',
+          imageProps.className,
+        )}
         alt={imageProps.alt}
       />
     </Link>

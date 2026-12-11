@@ -1,9 +1,8 @@
-import { formatDatetime, formatDistanceToNow } from "@/utils/format-datetime";
-import { PostHeading } from "../PostHeading";
-import { PostDate } from "../PostDate/Index";
+import { PostHeading } from '../PostHeading';
+import { PostDate } from '../PostDate';
 
 type PostSummaryProps = {
-  postHeading: "h1" | "h2";
+  postHeading: 'h1' | 'h2';
   postLink: string;
   createdAt: string;
   title: string;
@@ -18,7 +17,7 @@ export async function PostSummary({
   excerpt,
 }: PostSummaryProps) {
   return (
-    <div className="flex flex-col gap-4 sm:justify-center">
+    <div className='flex flex-col gap-4 sm:justify-center'>
       <PostDate dateTime={createdAt} />
 
       <PostHeading as={postHeading} url={postLink}>
